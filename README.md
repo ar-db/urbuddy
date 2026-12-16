@@ -60,7 +60,7 @@ $job$);
 
 6. Each referee opens their link and verifies their own email. The page shows the applicant's name and asks the referee to attest that they know the applicant and, to the best of their knowledge, the person is not using UrBuddy to harm anyone. The referee also consents to displaying their username to signed-in users with verified email. They then press **Confirm reference**. The applicant's account cannot confirm either reference, and one referee account cannot confirm both.
 
-7. Applications remain inactive until reviewed. A link can be forwarded, so independently contact each WhatsApp username and ask whether they submitted the endorsement using the account shown below. Confirm the people are distinct and actually know the applicant. The confirmation is an endorsement based on personal knowledge.
+7. After two valid references confirm, the buddy is automatically marked as verified, appears in Browse buddies, and can publish one-hour slots from **My appointments**. A confirmation is an endorsement based on personal knowledge. If an endorsement is disputed, UrBuddy operators can review the confirmed account through the SQL Editor.
 
 ```sql
 select r.handle, b.display_name, referee.email as referee_account_email, r.verified_at, r.revoked_at
@@ -73,17 +73,7 @@ where lower(u.email) = 'buddy@example.com';
 
 Signed-in users with verified email see **Verified by @username** in the directory and can copy the username for WhatsApp. Reference email addresses remain visible only to operators. If a referee withdraws consent to display their handle, set `share_handle` to `false`. If they withdraw the endorsement, set `revoked_at` to `now()`. [WhatsApp usernames](https://faq.whatsapp.com/2535820043482794/?cms_platform=web)
 
-After both recipients confirm and the operator finishes reviewing the application, approve it with:
-
-```sql
-update public.buddies b
-set active = true
-from auth.users u
-where u.id = b.id and lower(u.email) = 'buddy@example.com'
-  and public.verified_reference_count(b.id) >= 2;
-```
-
-After approval, buddies can publish one-hour slots from **My appointments**. Falling below two valid references hides the buddy and their availability and stops new bookings and confirmations. Operators should follow up on any existing bookings.
+Falling below two valid references hides the buddy and their availability and stops new bookings and confirmations. Operators should follow up on any existing bookings.
 
 
 Use a separate requester account for a live test. Request a slot, confirm it from the buddy account, confirm that the slot has disappeared from public availability, and check both inboxes. Look at Cron runs and the `appointment_mail` table if delivery fails. Unsent jobs retry automatically with backoff and stable idempotency keys. The application stores confirmed appointments as busy and offers an `.ics` download. Ongoing Google and Outlook calendar sync would be a separate integration.

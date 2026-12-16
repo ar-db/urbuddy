@@ -139,9 +139,7 @@ function buddyVerification(application) {
     active ? t("Verification paused","Verificación pausada") : t("Waiting for references","Pendiente de referencias");
   return '<div class="row"><span class="status status-' + (confirmed ? "confirmed" : "pending") + '">' +
     label + '</span><span class="muted">' + safe(verified) + ' / 2 ' +
-    t("confirmed references","referencias confirmadas") + '</span></div>' +
-    (confirmed && !active ? '<p class="muted">' +
-      t("Directory listing pending UrBuddy review.","La publicación en el directorio está pendiente de revisión.") + '</p>' : "");
+    t("confirmed references","referencias confirmadas") + '</span></div>';
 }
 async function appointments() {
   const [data, application] = await Promise.all([api.dashboard(), api.application()]);
@@ -201,7 +199,7 @@ async function application() {
     const statuses = await api.referenceStatuses();
     show("applicationStatus",word("applyBuddy"),buddyVerification(existing) +
       (existing.verified < 2 ? '<p class="notice">' +
-        t("Send each reference their own link on WhatsApp. UrBuddy reviews your profile after both people confirm.","Envía a cada referencia su propio enlace por WhatsApp. UrBuddy revisará tu perfil cuando ambas personas confirmen.") +
+        t("Send each reference their own link on WhatsApp. Your profile joins the directory after both people confirm.","Envía a cada referencia su propio enlace por WhatsApp. Tu perfil aparecerá en el directorio cuando ambas personas confirmen.") +
         '</p>' : '') +
       statuses.map(({id,handle,confirmed}) => '<div class="record"><div class="row between"><strong>@' + safe(handle) + '</strong>' +
         (confirmed ? '<span class="status status-confirmed">✓ ' + t("Confirmed","Confirmada") + '</span>' :

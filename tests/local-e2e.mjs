@@ -170,11 +170,7 @@ try {
   await apply.getByText("2 / 2 confirmed references").waitFor();
   await press(buddy,"My appointments");
   await apply.getByText("✓ Verified buddy",{exact:true}).waitFor();
-  await apply.getByText("Directory listing pending UrBuddy review.",{exact:true}).waitFor();
-  sql("update public.buddies set active=true where display_name='Test Buddy " + run + "' and public.verified_reference_count(id)=2");
-  await press(buddy,"Refresh");
-  await apply.getByText("✓ Verified buddy",{exact:true}).waitFor();
-  await apply.getByText("Directory listing pending UrBuddy review.",{exact:true}).waitFor({state:"hidden"});
+  assert.ok((await rpc(anon,"buddy_directory")).some(item=>item.display_name.endsWith(run)));
   const date = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid"}).format(Date.now()+86400000);
   for (const time of ["10:00","12:00","14:00"]) {
     await pane(buddy).locator("[name=date]").fill(date);
