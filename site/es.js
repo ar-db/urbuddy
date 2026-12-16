@@ -1,4 +1,5 @@
 export default {
+  faqPrice:"¿Cobra el buddy por su tiempo?", faqPriceBody:"Cada buddy decide si ofrece su tiempo gratis o cobra por hora. Consulta el precio al elegir un horario y pregunta en tu solicitud por el transporte u otros gastos. Acordad el importe total antes de la visita. El pago se acuerda directamente con el buddy.",
   navBuddies:"Ver buddies", applyBuddy:"Hazte buddy",
   faqReferences:"¿Cómo se aprueba a los buddies?", faqReferencesBody:"Antes de que un buddy pueda aceptar citas, UrBuddy verifica las referencias de al menos dos personas que lo conocen. Puedes ver el número de referencias verificadas al elegir un horario.",
   skip:"Saltar al contenido", mainNav:"Navegación principal", navHow:"Cómo funciona", navHelp:"En qué te ayudamos", navFaq:"Preguntas frecuentes",

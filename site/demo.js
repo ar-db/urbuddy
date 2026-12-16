@@ -5,7 +5,7 @@ const samples = () => Array.from({ length: 10 }, (_, index) => {
   const date = new Date(Date.now() + (1 + Math.floor(index / 2)) * 86400000);
   date.setUTCHours(index % 2 ? 15 : 9, 0, 0, 0);
   return { id: date.toISOString(), starts_at: date.toISOString(), ends_at: new Date(+date + 3600000).toISOString(),
-    buddy_name: index % 2 ? "Lucía" : "Mateo", buddy: "demo-buddy" };
+    buddy_name: index % 2 ? "Lucía" : "Mateo", buddy: "demo-buddy", price_cents: index % 2 ? 2000 : 0 };
 });
 const state = () => JSON.parse(localStorage.getItem(storage) || '{"appointments":[],"slots":[]}');
 const write = data => localStorage.setItem(storage, JSON.stringify(data));
@@ -117,7 +117,7 @@ export const demoApi = {
     Object.assign(item, { rating, comment });
     write(data);
   },
-  async addSlot(date, time) {
+  async addSlot(date, time, priceCents) {
     requiredUser();
     const wall = Date.parse(date + "T" + time + "Z");
     const offsetName = new Intl.DateTimeFormat("en", { timeZone: zone, timeZoneName: "longOffset" })
@@ -125,7 +125,7 @@ export const demoApi = {
     const start = Date.parse(date + "T" + time + ":00" + offsetName);
     if (!Number.isFinite(start) || start <= Date.now()) throw Error("invalid_date");
     const slot = { id: crypto.randomUUID(), starts_at: new Date(start).toISOString(),
-      ends_at: new Date(start + 3600000).toISOString(), buddy_name: "Demo buddy", buddy: "demo-buddy" };
+      ends_at: new Date(start + 3600000).toISOString(), buddy_name: "Demo buddy", buddy: "demo-buddy", price_cents: priceCents };
     const data = state();
     if (allSlots(data).some(other => overlaps(slot, other))) throw Error("slot_unavailable");
     data.slots.push(slot);

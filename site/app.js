@@ -43,6 +43,12 @@ const statusLabel = key => ({
   expired:t("Expired","Vencida"), available:t("Available","Disponible"),
 })[key];
 const pill = key => '<span class="status status-' + safe(key) + '">' + safe(statusLabel(key)) + '</span>';
+function priceLabel(cents) {
+  if (cents == null) return t("Price to be agreed","Precio por acordar");
+  if (cents === 0) return t("Free","Gratis");
+  return new Intl.NumberFormat(t("en-GB","es-ES"),{style:"currency",currency:"EUR"}).format(cents / 100) +
+    t(" for 1 hour"," por 1 hora");
+}
 
 function localize() {
   document.documentElement.lang = locale;
@@ -76,7 +82,7 @@ function details() {
     '</select></label><label>' + t("Tell your buddy a little more","Cuéntale más a tu buddy") +
     '<textarea name="details" minlength="12" maxlength="1500" required placeholder="' +
     t("I’d like someone to help me prepare for an appointment…","Me gustaría que alguien me ayudara a preparar una cita…") + '">' + safe(draft.details) +
-    '</textarea><small>' + t("Include what you want to get done and where you’d like to meet. Leave out sensitive information.","Indica qué quieres hacer y dónde te gustaría quedar. Evita los datos sensibles.") +
+    '</textarea><small>' + t("Include what you need, where you’d like to meet, and any questions about fees or expenses. Leave out sensitive information.","Indica qué necesitas, dónde te gustaría quedar y cualquier duda sobre el precio o los gastos. Evita los datos sensibles.") +
     '</small></label><div class="row">' + submit(t("See available times","Ver horarios disponibles")) + '</div></form>');
 }
 async function pickTime() {
@@ -84,7 +90,8 @@ async function pickTime() {
   show("slots", t("Choose a time","Elige un horario"), '<div class="progress">' + t("Step 2 of 3 · Availability","Paso 2 de 3 · Disponibilidad") +
     '</div><p class="muted">' + t("Times shown in Málaga local time.","Horas en el horario local de Málaga.") + '</p>' +
     (slots.length ? '<form><div class="slot-list">' + slots.map(slot => '<label><input required name="slot" type="radio" value="' + safe(slot.id) +
-      '"' + (draft.slot?.id === slot.id ? " checked" : "") + '><span><strong>' + safe(when(slot)) + '</strong><small>' + safe(slot.buddy_name + references(slot.reference_count)) + '</small></span></label>').join("") +
+      '"' + (draft.slot?.id === slot.id ? " checked" : "") + '><span><strong>' + safe(when(slot)) + '</strong><small>' + safe(slot.buddy_name + references(slot.reference_count)) +
+      '</small><small>' + safe(priceLabel(slot.price_cents)) + '</small></span></label>').join("") +
       '</div><div class="row">' + back() + submit(t("Review request","Revisar solicitud")) + '</div></form>' :
       '<p class="empty">' + t("No upcoming times for this selection. Try another buddy or language, or check again later.","No hay horas próximas para esta selección. Prueba otro buddy, otro idioma o vuelve más tarde.") + '</p>' +
       '<div class="row">' + back() + button(word("navBuddies"),"directory") + '</div>'));
@@ -92,7 +99,12 @@ async function pickTime() {
 function summary() {
   show("summary", t("Review your request","Revisa tu solicitud"), '<div class="progress">' + t("Step 3 of 3 · Review","Paso 3 de 3 · Revisión") +
     '</div><div class="record"><h3>' + safe(categoryName(draft.category)) + '</h3><p>' + safe(draft.slot.buddy_name + references(draft.slot.reference_count)) + ' · ' + safe(when(draft.slot)) +
-    ' · ' + safe(languages[draft.language]) + '</p><p class="request-text">' + safe(draft.details) + '</p></div><p class="muted">' +
+    ' · ' + safe(languages[draft.language]) + '</p><p><strong>' + t("Buddy’s price","Precio del buddy") + '</strong> · ' +
+    safe(priceLabel(draft.slot.price_cents)) + '</p><p class="request-text">' + safe(draft.details) + '</p></div><p class="muted">' +
+    (draft.slot.price_cents == null ? t("Ask your buddy to agree on a price before the visit.","Acuerda el precio con tu buddy antes de la visita.") :
+      t("Your request is for the price shown above.","La solicitud se envía por el precio indicado arriba.")) +
+    ' ' + t("Agree on any extra expenses and arrange payment, if applicable, directly with your buddy.","Acuerda con tu buddy cualquier gasto adicional y cómo realizar el pago, si procede.") +
+    '</p><p class="muted">' +
     t("Your buddy will need to accept the request before the appointment is confirmed.","Tu buddy debe aceptar la solicitud para confirmar la cita.") +
     '</p><div class="row workspace-actions">' + back("slots") + button(user ? t("Send request","Enviar solicitud") : t("Verify email to continue","Verifica el correo para continuar"),
       "send", "", "primary") + '</div>');
@@ -127,7 +139,8 @@ function record(item, incoming) {
   }
   if (!incoming && status === "completed" && !item.rating) controls.push(button(t("Leave feedback","Dejar una valoración"),"review",'data-id="' + safe(item.id) + '"',"primary"));
   return '<article class="record"><div class="row between"><h3>' + safe(categoryName(item.category)) + '</h3>' + pill(status) +
-    '</div><p class="muted">' + safe(when(item)) + ' · ' + safe(incoming ? languages[item.language] : item.buddy_name) + '</p><p>' + safe(item.details) +
+    '</div><p class="muted">' + safe(when(item)) + ' · ' + safe(incoming ? languages[item.language] : item.buddy_name) + '</p><p><strong>' +
+    t("Buddy’s price","Precio del buddy") + '</strong> · ' + safe(priceLabel(item.price_cents)) + '</p><p>' + safe(item.details) +
     '</p>' + (item.meeting ? '<p><strong>' + t("Meeting plan","Punto de encuentro") + '</strong> · ' + safe(item.meeting) + '</p>' : "") +
     (item.rating ? '<p><strong>' + safe(item.rating) + '/5</strong> ' + safe(item.comment) + '</p>' : "") +
     '<div class="row">' + controls.join("") + '</div></article>';
@@ -158,8 +171,11 @@ async function appointments() {
       list(dashboard.incoming,true) + '</section><section class="dashboard-section"><h3 id="your-availability" tabindex="-1">' + t("Your availability","Tu disponibilidad") + '</h3>' +
       '<form class="form-grid"><div class="row"><label>' + t("Date","Fecha") + '<input type="date" name="date" min="' + day() + '" max="' + later(60) +
       '" required></label><label>' + t("Start time","Hora de inicio") + '<input type="time" name="time" required></label>' +
+      '<label>' + t("Price for 1 hour (€)","Precio por 1 hora (€)") +
+      '<input type="number" name="price" min="0" max="21474836.47" step="0.01" inputmode="decimal" required><small>' +
+      t("Enter 0 if you’re offering this time for free.","Introduce 0 si ofreces esta hora gratis.") + '</small></label>' +
       submit(t("Add 1-hour slot","Añadir una hora")) + '</div></form>' + dashboard.slots.map(slot => '<div class="record row between"><span>' +
-      safe(when(slot)) + '</span>' + pill(slot.status) + (slot.status === "available" && (!demo || slot.buddy_name === "Demo buddy") ?
+      safe(when(slot)) + ' · ' + safe(priceLabel(slot.price_cents)) + '</span>' + pill(slot.status) + (slot.status === "available" && (!demo || slot.buddy_name === "Demo buddy") ?
         button(t("Remove","Quitar"),"remove",'data-id="' + safe(slot.id) + '"') : "") + '</div>').join("") + '</section>' : ""));
 }
 function review() {
@@ -253,7 +269,9 @@ function confirmChange() {
   };
   const [title, description] = labels[prompt.change];
   show("confirmChange", title, '<p>' + safe(description) + '</p><form class="form-grid">' +
-    (prompt.change === "confirm" ? '<label>' + t("Meeting plan","Punto de encuentro") + '<textarea name="meeting" required maxlength="500"></textarea></label>' : "") +
+    (prompt.change === "confirm" ? '<label>' + t("Meeting plan","Punto de encuentro") + '<textarea name="meeting" required maxlength="500"></textarea><small>' +
+      t("Use this note to answer fee questions and explain any expenses so the requester can agree before the visit.","Responde aquí a las preguntas sobre el precio y explica cualquier gasto para que la otra persona pueda dar su conformidad antes de la visita.") +
+      '</small></label>' : "") +
     '<div class="row">' + back("account") + submit(title) + '</div></form>');
 }
 function calendar(id) {
@@ -276,6 +294,7 @@ function flash(message) {
 function report(error) {
   const messages = {
     slot_unavailable:t("That time is unavailable or overlaps another booking. Choose a different time.","Esa hora no está disponible o se solapa con otra cita. Elige otra."),
+    price_changed:t("The price for this time changed. Go back to review the latest price.","El precio de esta hora ha cambiado. Vuelve atrás para consultar el precio actualizado."),
     invalid_transition:t("This appointment has changed. Open My appointments for the latest status.","La cita ha cambiado. Consulta Mis citas para ver su estado."),
     invalid_date:t("Choose a future date and time within the next 60 days.","Elige una hora futura dentro de los próximos 60 días."),
     invalid_code:t("That code didn’t work. Check it or request another.","Ese código no funciona. Revísalo o pide otro."),
@@ -436,7 +455,7 @@ const forms = {
         t("Your confirmation has been recorded.","Hemos registrado tu confirmación.") :
         t("Ask UrBuddy for a new link if you still need to confirm.","Pide a UrBuddy otro enlace si aún necesitas confirmar.")) + '</p>' + button(word("close"),"close"));
   },
-  async dashboard(data) { await api.addSlot(data.date,data.time); await appointments(); },
+  async dashboard(data) { await api.addSlot(data.date,data.time,Math.round(Number(data.price) * 100)); await appointments(); },
   async review(data) { await api.review(reviewId,Number(data.rating),data.comment.trim()); await appointments(); },
   async confirmChange(data) { await api.change(prompt.id,prompt.change,data.meeting?.trim()); await appointments(); },
 };

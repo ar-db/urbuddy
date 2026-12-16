@@ -172,9 +172,10 @@ try {
   await apply.getByText("✓ Verified buddy",{exact:true}).waitFor();
   assert.ok((await rpc(anon,"buddy_directory")).some(item=>item.display_name.endsWith(run)));
   const date = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid"}).format(Date.now()+86400000);
-  for (const time of ["10:00","12:00","14:00"]) {
+  for (const [time, price] of [["10:00","25.50"],["12:00","0"],["14:00","10"]]) {
     await pane(buddy).locator("[name=date]").fill(date);
     await pane(buddy).locator("[name=time]").fill(time);
+    await pane(buddy).locator("[name=price]").fill(price);
     await press(buddy,"Add 1-hour slot");
     await pane(buddy).getByText(new RegExp(time + "–")).waitFor();
   }
@@ -193,13 +194,21 @@ try {
   const card = ownDirectoryCard;
   await card(guest).waitFor();
   assert.equal(await card(guest).getByText(/verified by|verified references/i).count(),0);
-  assert.equal((await rpc(anon,"available_slots",{p_language:"en"})).find(slot=>slot.buddy_name.endsWith(run)).reference_count,0);
+  const publicSlots = (await rpc(anon,"available_slots",{p_language:"en"})).filter(slot=>slot.buddy_name.endsWith(run));
+  assert.equal(publicSlots[0].reference_count,0);
+  assert.deepEqual(publicSlots.map(slot=>slot.price_cents),[2550,0,1000]);
   await press(guest,"Sign in to see references");
   await authenticate(guest,"guest");
   await card(guest).getByText("✓ Verified by @" + refNames[0]).waitFor();
   const guestClient = await clientFor(guest,"guest");
+  const paidRequest = {p_slot:publicSlots[0].id, p_category:"paperwork", p_language:"en",
+    p_details:"Help me prepare my paperwork.", p_locale:"en"};
+  const mismatchedPrice = await guestClient.rpc("request_appointment",{
+    ...paidRequest,p_id:crypto.randomUUID(),p_price_cents:0,
+  });
+  assert.match(mismatchedPrice.error.message,/price_changed/);
 
-  async function book(index) {
+  async function book(index, priceText) {
     if (!(await pane(guest).getByRole("heading",{name:"Browse buddies"}).count())) {
       if (await pane(guest).isVisible()) await close(guest);
       await siteButton(guest,"Browse buddies");
@@ -212,15 +221,19 @@ try {
     await option.check();
     const slot = await option.getAttribute("value");
     await press(guest,"Review request");
+    if (priceText) await pane(guest).getByText(priceText,{exact:false}).waitFor();
     await press(guest,"Send request");
     await title(guest,"Request sent");
     return slot;
   }
-  const slot = await book(0);
-  const duplicate = await guestClient.rpc("request_appointment",{p_id:crypto.randomUUID(),p_slot:slot,
-    p_category:"paperwork",p_language:"en",p_details:"Help me prepare my paperwork.",p_locale:"en"});
+  const slot = await book(0,"€25.50 for 1 hour");
+  assert.equal(slot,paidRequest.p_slot);
+  const duplicate = await guestClient.rpc("request_appointment",{
+    ...paidRequest,p_id:crypto.randomUUID(),p_price_cents:2550,
+  });
   assert.match(duplicate.error.message,/slot_unavailable/);
   const guestRecords = await rpc(guestClient,"appointment_dashboard");
+  assert.equal(guestRecords.requested[0].price_cents,2550);
   const id = guestRecords.requested[0].id;
   assert.match((await guestClient.rpc("change_appointment",{p_id:id,p_action:"confirm",p_meeting:"Office"})).error.message,/invalid_transition/);
   await press(buddy,"Refresh");
@@ -244,7 +257,7 @@ try {
   await press(guest,"Save feedback");
   await pane(guest).getByText(/Very helpful/).waitFor();
 
-  await book(0);
+  await book(0,"Free");
   await press(buddy,"Refresh");
   await press(buddy,"Decline");
   await press(buddy,"Decline appointment");

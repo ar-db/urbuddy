@@ -43,11 +43,12 @@ const liveApi = {
   slots: (language, buddy) => rpc("available_slots", { p_language: language, p_buddy: buddy || null }),
   book: ({id, slot, category, language, details, locale}) => rpc("request_appointment", {
     p_id: id, p_slot: slot.id, p_category: category, p_language: language, p_details: details, p_locale: locale,
+    p_price_cents: slot.price_cents ?? null,
   }),
   dashboard: () => rpc("appointment_dashboard"),
   change: (id, action, meeting) => rpc("change_appointment", { p_id: id, p_action: action, p_meeting: meeting ?? null }),
   review: (id, rating, comment) => rpc("review_appointment", { p_id: id, p_rating: rating, p_comment: comment }),
-  addSlot: (date, time) => rpc("add_availability", { p_date: date, p_time: time }),
+  addSlot: (date, time, priceCents) => rpc("add_availability", { p_date: date, p_time: time, p_price_cents: priceCents }),
   removeSlot: id => rpc("remove_availability", { p_slot: id }),
 };
 
