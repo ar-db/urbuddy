@@ -155,7 +155,7 @@ async function appointments() {
     '</h3>' + list(dashboard.requested,false) + '</section>' + (dashboard.is_buddy ?
       '<section class="dashboard-section"><h3>' + t("Buddy requests","Solicitudes para el buddy") + '</h3>' +
       (demo ? '<p class="muted">' + t("Practice confirming and completing your own demo visit here.","Practica aquí confirmar y completar tu propia cita de prueba.") + '</p>' : "") +
-      list(dashboard.incoming,true) + '</section><section class="dashboard-section"><h3>' + t("Your availability","Tu disponibilidad") + '</h3>' +
+      list(dashboard.incoming,true) + '</section><section class="dashboard-section"><h3 id="your-availability" tabindex="-1">' + t("Your availability","Tu disponibilidad") + '</h3>' +
       '<form class="form-grid"><div class="row"><label>' + t("Date","Fecha") + '<input type="date" name="date" min="' + day() + '" max="' + later(60) +
       '" required></label><label>' + t("Start time","Hora de inicio") + '<input type="time" name="time" required></label>' +
       submit(t("Add 1-hour slot","Añadir una hora")) + '</div></form>' + dashboard.slots.map(slot => '<div class="record row between"><span>' +
@@ -174,6 +174,7 @@ function review() {
 async function showDirectory() {
   directory = await api.directory();
   const cards = directory.map((buddy, index) => {
+    const ownProfile = !demo && buddy.id === user?.id;
     const handles = buddy.public_handles.map(handle =>
       '<button class="status status-confirmed reference-badge" type="button" data-action="copyHandle" data-handle="@' +
       safe(handle) + '" title="' + t("Copy WhatsApp username","Copiar usuario de WhatsApp") + '">✓ ' +
@@ -184,7 +185,10 @@ async function showDirectory() {
         t("Select a reference to copy their WhatsApp username.","Selecciona una referencia para copiar su usuario de WhatsApp.") + '</p>' :
         buddy.reference_count >= 2 ? '<p><span class="status status-confirmed">✓ ' + buddy.reference_count +
         t(" verified references"," referencias verificadas") + '</span></p>' : '') +
-      '<p>' + button(t("Choose buddy","Elegir buddy"),"chooseBuddy",'data-index="' + index + '"',"primary") + '</p></article>';
+      (ownProfile
+        ? '<p class="muted">' + t("This is your buddy profile. Other people can request your available times.","Este es tu perfil de buddy. Otras personas pueden solicitar tus horas disponibles.") +
+          '</p><p>' + button(t("Manage availability","Gestionar disponibilidad"),"manageAvailability") + '</p>'
+        : '<p>' + button(t("Choose buddy","Elegir buddy"),"chooseBuddy",'data-index="' + index + '"',"primary") + '</p>') + '</article>';
   }).join("");
   show("directory",word("navBuddies"), demoNote() +
     (!demo && !user ? '<p class="muted">' + t("Sign in with a verified email to see who endorsed each buddy.","Verifica tu correo para ver quién avala a cada buddy.") +
@@ -364,6 +368,10 @@ const actions = {
   details, slots:pickTime, summary,
   close() { dialog.close(); },
   account: () => openSignedInView("dashboard"),
+  async manageAvailability() {
+    await openSignedInView("dashboard");
+    content.querySelector("#your-availability")?.focus();
+  },
   async send() {
     if (!user) return signInFor("summary");
     await api.book({...draft, locale});

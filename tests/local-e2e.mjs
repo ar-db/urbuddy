@@ -178,10 +178,19 @@ try {
     await press(buddy,"Add 1-hour slot");
     await pane(buddy).getByText(new RegExp(time + "–")).waitFor();
   }
+  assert.ok(!(await rpc(buddyClient,"available_slots",{p_language:"en"})).some(slot=>slot.buddy_name.endsWith(run)));
+  const ownDirectoryCard = page => pane(page).locator(".record").filter({hasText:"Test Buddy " + run});
+  await close(buddy);
+  await siteButton(buddy,"Browse buddies");
+  await ownDirectoryCard(buddy).getByRole("button",{name:"Manage availability"}).click();
+  const availability = pane(buddy).getByRole("heading",{name:"Your availability"});
+  await availability.waitFor();
+  assert.equal(await availability.evaluate(heading => heading === document.activeElement),true);
+  await pane(buddy).getByText(/10:00–/).waitFor();
   const guest = await pageFor();
   await guest.goto(base);
   await siteButton(guest,"Browse buddies");
-  const card = page => pane(page).locator(".record").filter({hasText:"Test Buddy " + run});
+  const card = ownDirectoryCard;
   await card(guest).waitFor();
   assert.equal(await card(guest).getByText(/verified by|verified references/i).count(),0);
   assert.equal((await rpc(anon,"available_slots",{p_language:"en"})).find(slot=>slot.buddy_name.endsWith(run)).reference_count,0);
@@ -246,7 +255,8 @@ try {
   await press(guest,"Cancel appointment");
   await pane(guest).getByText("Cancelled",{exact:true}).waitFor();
   const jobs = [];
-  for (let batch = 0; batch < 10; batch++) {
+  const pendingMail = Number(sql("select count(*) from public.appointment_mail where sent_at is null and available_at <= now()"));
+  for (let batch = 0; batch < Math.ceil(pendingMail / 8); batch++) {
     const claimed = await rpc(admin,"claim_appointment_mail");
     jobs.push(...claimed.filter(row => row.buddy_name.endsWith(run)));
     if (claimed.length < 8) break;
