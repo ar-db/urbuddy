@@ -125,6 +125,10 @@ try {
   await apply.locator("[name=second]").fill("@" + refNames[1]);
   await press(buddy,"Submit application");
   await apply.getByText("0 / 2 confirmed references").waitFor();
+  await press(buddy,"My appointments");
+  await apply.getByRole("heading",{name:"My profile"}).waitFor();
+  await apply.getByText("Waiting for references",{exact:true}).waitFor();
+  await press(buddy,"View buddy verification");
   const buddyClient = await clientFor(buddy,"buddy");
   const invalidSlot = await buddyClient.rpc("add_availability",{p_date:"2099-01-01",p_time:"12:00"});
   assert.match(invalidSlot.error.message,/auth_required/);
@@ -164,8 +168,11 @@ try {
   }
   await press(buddy,"Refresh status");
   await apply.getByText("2 / 2 confirmed references").waitFor();
-  sql("update public.buddies set active=true where display_name='Test Buddy " + run + "' and public.verified_reference_count(id)=2");
   await press(buddy,"My appointments");
+  await apply.getByText("Awaiting approval",{exact:true}).waitFor();
+  sql("update public.buddies set active=true where display_name='Test Buddy " + run + "' and public.verified_reference_count(id)=2");
+  await press(buddy,"Refresh");
+  await apply.getByText("✓ Verified buddy",{exact:true}).waitFor();
   const date = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid"}).format(Date.now()+86400000);
   for (const time of ["10:00","12:00","14:00"]) {
     await pane(buddy).locator("[name=date]").fill(date);
@@ -254,6 +261,8 @@ try {
   sql("update public.whatsapp_references set revoked_at=now() where handle='" + refNames[0] + "'");
   assert.ok(!(await rpc(guestClient,"buddy_directory")).some(item=>item.display_name.endsWith(run)));
   assert.ok(!(await rpc(anon,"available_slots",{p_language:"en"})).some(item=>item.buddy_name.endsWith(run)));
+  await press(buddy,"Refresh");
+  await apply.getByText("Verification paused",{exact:true}).waitFor();
   await press(guest,"Sign out");
   await guest.setViewportSize({width:390,height:844});
   await guest.getByRole("button",{name:"Cambiar a español"}).click();

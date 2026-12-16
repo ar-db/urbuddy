@@ -132,11 +132,31 @@ function record(item, incoming) {
     (item.rating ? '<p><strong>' + safe(item.rating) + '/5</strong> ' + safe(item.comment) + '</p>' : "") +
     '<div class="row">' + controls.join("") + '</div></article>';
 }
+function buddyVerification(application) {
+  const { active, verified } = application;
+  let label = t("Waiting for references","Pendiente de referencias");
+  let status = "pending";
+  if (verified >= 2 && active) {
+    label = t("Verified buddy","Buddy verificado");
+    status = "confirmed";
+  } else if (verified >= 2) {
+    label = t("Awaiting approval","Pendiente de aprobación");
+  } else if (active) {
+    label = t("Verification paused","Verificación pausada");
+  }
+  return '<div class="row"><span class="status status-' + status + '">' +
+    (status === "confirmed" ? "✓ " : "") + label + '</span><span class="muted">' +
+    safe(verified) + ' / 2 ' + t("confirmed references","referencias confirmadas") + '</span></div>';
+}
 async function appointments() {
-  dashboard = await api.dashboard();
+  const [data, application] = await Promise.all([api.dashboard(), api.application()]);
+  dashboard = data;
   const empty = '<p class="empty">' + t("No appointments yet.","Aún no hay citas.") + '</p>';
   const list = (items, incoming) => items.map(item => record(item,incoming)).join("") || empty;
-  show("dashboard", word("appointments"), '<p class="muted">' + safe(user.email) + ' · ' + t("Málaga local time","Hora local de Málaga") + '</p>' +
+  show("dashboard", word("appointments"), '<section class="record"><h3>' + t("My profile","Mi perfil") + '</h3><p class="muted">' +
+    safe(user.email) + '</p>' + (application ? buddyVerification(application) +
+      '<p>' + button(t("View buddy verification","Ver verificación de buddy"),"apply") + '</p>' : "") +
+    '</section><p class="muted">' + t("Málaga local time","Hora local de Málaga") + '</p>' +
     demoNote() + '<div class="row">' + button(word("findBuddy"),"book","","primary") + button(t("Refresh","Actualizar"),"account") +
     button(t("Sign out","Cerrar sesión"),"signout") + '</div><section class="dashboard-section"><h3>' + t("Your requests","Tus solicitudes") +
     '</h3>' + list(dashboard.requested,false) + '</section>' + (dashboard.is_buddy ?
@@ -184,10 +204,11 @@ async function application() {
   const existing = await api.application();
   if (existing) {
     const statuses = await api.referenceStatuses();
-    show("applicationStatus",word("applyBuddy"),'<p class="notice">' +
+    show("applicationStatus",word("applyBuddy"),buddyVerification(existing) + '<p class="notice">' +
       (existing.active && existing.verified >= 2 ? t("Your buddy profile is active.","Tu perfil de buddy está activo.") :
+        existing.verified >= 2 ? t("Both references confirmed. UrBuddy is reviewing your profile.","Ambas referencias confirmaron. UrBuddy está revisando tu perfil.") :
         t("Send each reference their own link on WhatsApp. UrBuddy reviews your profile after both people confirm.","Envía a cada referencia su propio enlace por WhatsApp. UrBuddy revisará tu perfil cuando ambas personas confirmen.")) +
-      '</p><p>' + safe(existing.verified) + ' / 2 ' + t("confirmed references","referencias confirmadas") + '</p>' +
+      '</p>' +
       statuses.map(({id,handle,confirmed}) => '<div class="record"><div class="row between"><strong>@' + safe(handle) + '</strong>' +
         (confirmed ? '<span class="status status-confirmed">✓ ' + t("Confirmed","Confirmada") + '</span>' :
           button(t("Create WhatsApp message","Crear mensaje de WhatsApp"),"shareReference",'data-id="' + safe(id) + '" data-handle="' + safe(handle) + '"')) +
