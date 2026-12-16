@@ -75,7 +75,7 @@ Signed-in users with verified email see **Verified by @username** in the directo
 
 Falling below two valid references hides the buddy and their availability and stops new bookings and confirmations. Operators should follow up on any existing bookings.
 
-When publishing an hour, buddies enter the total price in euros or enter zero to offer the hour for free. Requesters see that price when choosing a slot and reviewing the request. The appointment retains the listed price at the time of booking. Earlier slots with no set price are shown as **Price to be agreed**. Use request notes to raise fee or expense questions and agree on the total directly before the visit. UrBuddy does not collect payments.
+When publishing an hour, buddies choose **Free**, **Set a price** in euros, or **To be discussed/agreed**. Requesters see that choice when selecting a slot and reviewing their request. The appointment retains the listed price option at the time of booking. Earlier slots with no set price also show **To be discussed/agreed**. Use request notes to raise fee or expense questions and agree on the total directly before the visit. UrBuddy does not collect payments.
 
 Use a separate requester account for a live test. Request a slot, confirm it from the buddy account, confirm that the slot has disappeared from public availability, and check both inboxes. Look at Cron runs and the `appointment_mail` table if delivery fails. Unsent jobs retry automatically with backoff and stable idempotency keys. The application stores confirmed appointments as busy and offers an `.ics` download. Ongoing Google and Outlook calendar sync would be a separate integration.
 

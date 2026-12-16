@@ -172,10 +172,13 @@ try {
   await apply.getByText("✓ Verified buddy",{exact:true}).waitFor();
   assert.ok((await rpc(anon,"buddy_directory")).some(item=>item.display_name.endsWith(run)));
   const date = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid"}).format(Date.now()+86400000);
-  for (const [time, price] of [["10:00","25.50"],["12:00","0"],["14:00","10"]]) {
+  for (const [time, pricing] of [["10:00","fixed"],["12:00","free"],["14:00","agreed"]]) {
     await pane(buddy).locator("[name=date]").fill(date);
     await pane(buddy).locator("[name=time]").fill(time);
-    await pane(buddy).locator("[name=price]").fill(price);
+    await pane(buddy).locator("[name=pricing]").selectOption(pricing);
+    const amount = pane(buddy).locator("[name=price]");
+    if (pricing === "fixed") await amount.fill("25.50");
+    else assert.ok(await amount.isDisabled());
     await press(buddy,"Add 1-hour slot");
     await pane(buddy).getByText(new RegExp(time + "–")).waitFor();
   }
@@ -196,7 +199,7 @@ try {
   assert.equal(await card(guest).getByText(/verified by|verified references/i).count(),0);
   const publicSlots = (await rpc(anon,"available_slots",{p_language:"en"})).filter(slot=>slot.buddy_name.endsWith(run));
   assert.equal(publicSlots[0].reference_count,0);
-  assert.deepEqual(publicSlots.map(slot=>slot.price_cents),[2550,0,1000]);
+  assert.deepEqual(publicSlots.map(slot=>slot.price_cents),[2550,0,null]);
   await press(guest,"Sign in to see references");
   await authenticate(guest,"guest");
   await card(guest).getByText("✓ Verified by @" + refNames[0]).waitFor();
@@ -262,7 +265,9 @@ try {
   await press(buddy,"Decline");
   await press(buddy,"Decline appointment");
   await pane(buddy).getByText("Declined",{exact:true}).waitFor();
-  await book(0);
+  const agreedSlot = await book(1,"To be discussed/agreed");
+  const agreedAppointment = (await rpc(guestClient,"appointment_dashboard")).requested.find(item=>item.slot_id === agreedSlot);
+  assert.equal(agreedAppointment.price_cents,null);
   await press(guest,"My appointments");
   await press(guest,"Cancel appointment");
   await press(guest,"Cancel appointment");

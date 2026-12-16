@@ -44,7 +44,7 @@ const statusLabel = key => ({
 })[key];
 const pill = key => '<span class="status status-' + safe(key) + '">' + safe(statusLabel(key)) + '</span>';
 function priceLabel(cents) {
-  if (cents == null) return t("Price to be agreed","Precio por acordar");
+  if (cents == null) return t("To be discussed/agreed","Precio a acordar");
   if (cents === 0) return t("Free","Gratis");
   return new Intl.NumberFormat(t("en-GB","es-ES"),{style:"currency",currency:"EUR"}).format(cents / 100) +
     t(" for 1 hour"," por 1 hora");
@@ -171,9 +171,12 @@ async function appointments() {
       list(dashboard.incoming,true) + '</section><section class="dashboard-section"><h3 id="your-availability" tabindex="-1">' + t("Your availability","Tu disponibilidad") + '</h3>' +
       '<form class="form-grid"><div class="row"><label>' + t("Date","Fecha") + '<input type="date" name="date" min="' + day() + '" max="' + later(60) +
       '" required></label><label>' + t("Start time","Hora de inicio") + '<input type="time" name="time" required></label>' +
-      '<label>' + t("Price for 1 hour (€)","Precio por 1 hora (€)") +
-      '<input type="number" name="price" min="0" max="21474836.47" step="0.01" inputmode="decimal" required><small>' +
-      t("Enter 0 if you’re offering this time for free.","Introduce 0 si ofreces esta hora gratis.") + '</small></label>' +
+      '<label>' + t("Price","Precio") + '<select name="pricing" required><option value="">' +
+      t("Choose a price option","Elige una opción de precio") + '</option><option value="free">' + priceLabel(0) +
+      '</option><option value="fixed">' + t("Set a price","Fijar un precio") + '</option><option value="agreed">' +
+      priceLabel(null) + '</option></select></label><div data-fixed-price hidden><label>' +
+      t("Price for 1 hour (€)","Precio por 1 hora (€)") +
+      '<input type="number" name="price" min="0.01" max="21474836.47" step="0.01" inputmode="decimal" required disabled></label></div>' +
       submit(t("Add 1-hour slot","Añadir una hora")) + '</div></form>' + dashboard.slots.map(slot => '<div class="record row between"><span>' +
       safe(when(slot)) + ' · ' + safe(priceLabel(slot.price_cents)) + '</span>' + pill(slot.status) + (slot.status === "available" && (!demo || slot.buddy_name === "Demo buddy") ?
         button(t("Remove","Quitar"),"remove",'data-id="' + safe(slot.id) + '"') : "") + '</div>').join("") + '</section>' : ""));
@@ -455,10 +458,21 @@ const forms = {
         t("Your confirmation has been recorded.","Hemos registrado tu confirmación.") :
         t("Ask UrBuddy for a new link if you still need to confirm.","Pide a UrBuddy otro enlace si aún necesitas confirmar.")) + '</p>' + button(word("close"),"close"));
   },
-  async dashboard(data) { await api.addSlot(data.date,data.time,Math.round(Number(data.price) * 100)); await appointments(); },
+  async dashboard(data) {
+    const price = data.pricing === "fixed" ? Math.round(Number(data.price) * 100) : data.pricing === "free" ? 0 : null;
+    await api.addSlot(data.date,data.time,price);
+    await appointments();
+  },
   async review(data) { await api.review(reviewId,Number(data.rating),data.comment.trim()); await appointments(); },
   async confirmChange(data) { await api.change(prompt.id,prompt.change,data.meeting?.trim()); await appointments(); },
 };
+dialog.addEventListener("change", ({ target }) => {
+  if (target.name !== "pricing") return;
+  const fixed = target.value === "fixed";
+  const amount = target.form.elements.price;
+  amount.closest("[data-fixed-price]").hidden = !fixed;
+  amount.disabled = !fixed;
+});
 dialog.addEventListener("submit", event => {
   event.preventDefault();
   const fields = new FormData(event.target);
