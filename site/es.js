@@ -1,0 +1,17 @@
+export default {
+  navBuddies:"Ver buddies", applyBuddy:"Hazte buddy",
+  faqReferences:"¿Cómo se aprueba a los buddies?", faqReferencesBody:"Antes de que un buddy pueda aceptar citas, UrBuddy verifica las referencias de al menos dos personas que lo conocen. Puedes ver el número de referencias verificadas al elegir un horario.",
+  skip:"Saltar al contenido", mainNav:"Navegación principal", navHow:"Cómo funciona", navHelp:"En qué te ayudamos", navFaq:"Preguntas frecuentes",
+  location:"MÁLAGA, ESPAÑA", heroFirst:"Haz de Málaga", heroSecond:"tu hogar.", heroBody:"¿Acabas de llegar? Cuenta con una persona local para los trámites, el idioma y esos pequeños retos de empezar en un lugar nuevo.",
+  findBuddy:"Encuentra a tu buddy", heroAlt:"Calle soleada del centro de Málaga con la torre de la catedral al fondo", photoTitle:"Centro de Málaga", photoLocation:"Andalucía, España",
+  benefits:"Qué puedes esperar", benefitLocal:"Gente local", benefitLocalBody:"Cuenta con alguien que conoce Málaga.", benefitLanguage:"Ayuda en tu idioma", benefitLanguageBody:"Encuentra a alguien con quien puedas hablar con facilidad.", benefitTime:"A tu ritmo", benefitTimeBody:"Elige un horario en el que tu buddy esté disponible.",
+  helpTitle:"¿En qué podemos ayudarte?", helpBody:"Una cara conocida hace más fácil lo desconocido.", paperwork:"Trámites y citas", paperworkBody:"Entiende formularios, prepara documentos o acude en compañía a una oficina.",
+  language:"Ayuda con el idioma", languageBody:"Ve en compañía cuando necesites ayuda para hablar en español.", settling:"Instalarte", settlingBody:"Oriéntate, encuentra servicios y descubre por dónde empezar.",
+  everyday:"El día a día", everydayBody:"Desde el transporte hasta los recados, pregunta a alguien que conoce la ciudad.", getHelp:"Pedir ayuda",
+  howBody:"Desde tu primera pregunta hasta el encuentro con tu buddy.", stepOne:"Cuéntanos qué necesitas", stepOneBody:"Describe qué quieres hacer y elige el idioma que prefieres.",
+  stepTwo:"Elige una hora", stepTwoBody:"Selecciona un horario disponible y verifica tu correo para enviar la solicitud.", stepThree:"Conoce a tu buddy", stepThreeBody:"Te avisaremos por correo cuando confirme. Después de la visita, podrás contar cómo fue.",
+  faqTitle:"Conviene saber", faqBody:"Algunas cosas antes de reservar.", faqOne:"¿Cómo puede ayudarme un buddy?", faqOneBody:"Puede ayudarte a entender un trámite, orientarte o acompañarte a una cita. Para asesoramiento profesional o traducciones juradas, acude a un profesional cualificado.",
+  faqTwo:"¿Cuándo se confirma mi cita?", faqTwoBody:"La solicitud queda pendiente hasta que tu buddy la acepte. Consulta Mis citas para ver el estado y recibirás un correo cuando se confirme.",
+  faqThree:"¿Y si necesito otro horario?", faqThreeBody:"Cancela la solicitud en Mis citas y elige otro horario disponible.", faqFour:"¿Quién puede ver mi solicitud y valoración?", faqFourBody:"Tu buddy puede ver tu solicitud y la valoración que compartas. Evita incluir datos sensibles como números de identificación, domicilios o historiales médicos.",
+  closingTitle:"Un poco de ayuda local marca la diferencia.", closingBody:"Cuéntanos en qué necesitas ayuda en Málaga.", footerLine:"Ayuda local para tu vida en Málaga.", appointments:"Mis citas", close:"Cerrar",
+};

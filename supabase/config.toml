@@ -1,0 +1,43 @@
+project_id = "urbuddy"
+
+[api]
+port = 55321
+
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+
+[studio]
+port = 55323
+
+[local_smtp]
+port = 55324
+
+[auth]
+site_url = "http://127.0.0.1:55330"
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "Your UrBuddy sign-in code"
+content_path = "./supabase/templates/otp.html"
+
+[auth.email.template.magic_link]
+subject = "Your UrBuddy sign-in code"
+content_path = "./supabase/templates/otp.html"
+
+[edge_runtime]
+inspector_port = 55328
+
+[analytics]
+enabled = false
+port = 55327
+
+[functions.send-appointment-mail]
+verify_jwt = false
+
+[functions.send-auth-email]
+verify_jwt = false

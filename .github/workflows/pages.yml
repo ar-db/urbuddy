@@ -1,0 +1,51 @@
+name: Deploy UrBuddy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Configure public backend
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import { writeFileSync } from 'node:fs';
+          const supabaseUrl = process.env.SUPABASE_URL;
+          const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+          if (Boolean(supabaseUrl) !== Boolean(supabasePublishableKey)) {
+            throw new Error('Set both Supabase repository variables, or leave both blank for demo mode.');
+          }
+          if (supabasePublishableKey && !supabasePublishableKey.startsWith('sb_publishable_')) {
+            throw new Error('Use a Supabase publishable key. This key is exposed in the public build.');
+          }
+          if (supabaseUrl && new URL(supabaseUrl).protocol !== 'https:') {
+            throw new Error('Use an HTTPS Supabase project URL.');
+          }
+          writeFileSync('site/config.js', 'export const config = ' +
+            JSON.stringify({ supabaseUrl, supabasePublishableKey }, null, 2) + ';\n');
+          JS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment

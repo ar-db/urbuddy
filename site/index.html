@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find a local buddy in Málaga for paperwork, language support and the everyday steps of settling into a new city.">
+  <meta name="theme-color" content="#fffaf0">
+  <title>UrBuddy Málaga · Make Málaga feel like home</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-text="skip">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="UrBuddy Málaga">
+        <img src="assets/mark.svg" width="38" height="38" alt="">
+        <span>urbuddy<span class="brand-dot">.</span><small>MÁLAGA</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation" data-aria="mainNav">
+        <button type="button" class="text-button" data-action="directory" data-text="navBuddies">Browse buddies</button>
+        <a href="#how" data-text="navHow">How it works</a>
+        <a href="#help" data-text="navHelp">What we help with</a>
+        <a href="#faq" data-text="navFaq">FAQs</a>
+      </nav>
+      <div class="header-actions">
+        <button class="language-switch" type="button" data-action="language" aria-label="Cambiar a español">
+          <span data-icon="globe"></span><span id="language-label">EN</span>
+        </button>
+        <button class="button button-outline header-sign" type="button" data-action="account" id="account-button">Sign in</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="location-label"><span data-icon="pin"></span><span data-text="location">MÁLAGA, SPAIN</span></p>
+          <h1 id="hero-title"><span data-text="heroFirst">Make Málaga</span> <em data-text="heroSecond">feel like home.</em></h1>
+          <p class="hero-description" data-text="heroBody">New to Málaga? Get a local buddy by your side for paperwork, language barriers, and all the little things that come with starting somewhere new.</p>
+          <div class="hero-actions">
+            <button type="button" class="button button-primary" data-action="book"><span data-icon="calendar"></span><span data-text="findBuddy">Find a buddy</span></button>
+            <a class="button button-outline" href="#how" data-text="navHow">How it works</a>
+          </div>
+        </div>
+        <figure class="hero-photo">
+          <img src="assets/malaga-old-town.jpg" width="1440" height="960" alt="Sunlit street in Málaga's old town with the cathedral tower in the distance" data-alt="heroAlt" fetchpriority="high">
+          <figcaption><span class="photo-pin" data-icon="pin"></span><span><strong data-text="photoTitle">Old Town, Málaga</strong><small data-text="photoLocation">Andalucía, Spain</small></span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="benefits" aria-label="What to expect" data-aria="benefits">
+      <div class="wrap benefit-grid">
+        <div class="benefit"><span class="benefit-icon" data-icon="people"></span><div><h2 data-text="benefitLocal">Local people</h2><p data-text="benefitLocalBody">Get help from someone who knows Málaga.</p></div></div>
+        <div class="benefit"><span class="benefit-icon" data-icon="messages"></span><div><h2 data-text="benefitLanguage">Help in your language</h2><p data-text="benefitLanguageBody">Find a buddy you can speak with comfortably.</p></div></div>
+        <div class="benefit"><span class="benefit-icon" data-icon="calendar-check"></span><div><h2 data-text="benefitTime">On your schedule</h2><p data-text="benefitTimeBody">Pick from times your buddy has available.</p></div></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="help" aria-labelledby="help-title">
+      <div class="section-heading">
+        <h2 id="help-title" data-text="helpTitle">What can we help you with?</h2>
+        <p data-text="helpBody">A familiar face makes the unfamiliar a little easier.</p>
+      </div>
+      <div class="help-grid">
+        <button class="help-card" type="button" data-action="book" data-category="paperwork">
+          <span class="category-icon rose" data-icon="file"></span><strong data-text="paperwork">Paperwork &amp; appointments</strong>
+          <span class="category-description" data-text="paperworkBody">Understand forms, prepare documents, or get company at a local office.</span>
+          <span class="category-link" data-text="getHelp">Get help</span>
+        </button>
+        <button class="help-card" type="button" data-action="book" data-category="language">
+          <span class="category-icon mint" data-icon="messages"></span><strong data-text="language">Language support</strong>
+          <span class="category-description" data-text="languageBody">Bring someone along when you need a hand having a conversation in Spanish.</span>
+          <span class="category-link" data-text="getHelp">Get help</span>
+        </button>
+        <button class="help-card" type="button" data-action="book" data-category="settling">
+          <span class="category-icon gold" data-icon="house"></span><strong data-text="settling">Settling in</strong>
+          <span class="category-description" data-text="settlingBody">Get your bearings, find local services, and figure out where to start.</span>
+          <span class="category-link" data-text="getHelp">Get help</span>
+        </button>
+        <button class="help-card" type="button" data-action="book" data-category="everyday">
+          <span class="category-icon stone" data-icon="compass"></span><strong data-text="everyday">Everyday things</strong>
+          <span class="category-description" data-text="everydayBody">From getting around to running errands, ask someone who knows the city.</span>
+          <span class="category-link" data-text="getHelp">Get help</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="section process" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="how-title" data-text="navHow">How it works</h2>
+          <p data-text="howBody">From your first question to meeting your buddy.</p>
+        </div>
+        <ol class="steps">
+          <li><span class="step-icon" data-icon="file"></span><div><h3 data-text="stepOne">Tell us what you need</h3><p data-text="stepOneBody">Describe what you’re trying to do and choose the language you’d like to use.</p></div></li>
+          <li><span class="step-icon" data-icon="calendar"></span><div><h3 data-text="stepTwo">Choose a time</h3><p data-text="stepTwoBody">Pick an available slot and verify your email to send the request.</p></div></li>
+          <li><span class="step-icon" data-icon="handshake"></span><div><h3 data-text="stepThree">Meet your buddy</h3><p data-text="stepThreeBody">We’ll email you when your buddy confirms. After the visit, you can share how it went.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section wrap faq" id="faq" aria-labelledby="faq-title">
+      <div class="section-heading">
+        <h2 id="faq-title" data-text="faqTitle">Good to know</h2>
+        <p data-text="faqBody">A few things to know before you book.</p>
+      </div>
+      <div class="faq-list">
+        <details><summary><span data-text="faqReferences">How are buddies approved?</span><span data-icon="plus"></span></summary><p data-text="faqReferencesBody">Before a buddy can accept appointments, UrBuddy verifies references from at least two people who know them. You can see the number of verified references when choosing a time.</p></details>
+        <details><summary><span data-text="faqOne">What can a buddy do for me?</span><span data-icon="plus"></span></summary><p data-text="faqOneBody">A buddy can help you understand a process, get your bearings, or come with you to a local appointment. For professional advice or certified translations, contact a qualified provider.</p></details>
+        <details><summary><span data-text="faqTwo">When is my appointment confirmed?</span><span data-icon="plus"></span></summary><p data-text="faqTwoBody">Your request is pending until your buddy accepts it. Check My appointments for the latest status. You’ll get an email when the booking is confirmed.</p></details>
+        <details><summary><span data-text="faqThree">What if I need a different time?</span><span data-icon="plus"></span></summary><p data-text="faqThreeBody">Cancel your upcoming request in My appointments, then choose another available time.</p></details>
+        <details><summary><span data-text="faqFour">Who can see my request and feedback?</span><span data-icon="plus"></span></summary><p data-text="faqFourBody">Your assigned buddy can see your request and the feedback you share after the visit. Keep sensitive information such as ID numbers, addresses, and medical records out of your request.</p></details>
+      </div>
+    </section>
+    <div class="wrap closing-wrap">
+      <section class="closing">
+        <div><h2 data-text="closingTitle">A little local help goes a long way.</h2><p data-text="closingBody">Tell us what you need a hand with in Málaga.</p></div>
+        <button class="button button-light" type="button" data-action="book"><span data-icon="calendar"></span><span data-text="findBuddy">Find a buddy</span></button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top" aria-label="UrBuddy Málaga"><img src="assets/mark.svg" width="34" height="34" alt=""><span>urbuddy<span class="brand-dot">.</span><small>MÁLAGA</small></span></a>
+      <span data-text="footerLine">Local help for life in Málaga.</span>
+      <button type="button" class="text-button" data-action="account" data-text="appointments">My appointments</button>
+      <button type="button" class="text-button" data-action="apply" data-text="applyBuddy">Become a buddy</button>
+    </div>
+  </footer>
+
+  <dialog id="workspace-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-shell">
+      <button class="icon-button dialog-close" type="button" data-action="close" aria-label="Close" data-aria="close"><span data-icon="x"></span></button>
+      <div id="dialog-content" class="dialog-content"></div>
+    </div>
+  </dialog>
+  <div id="site-status" class="toast" role="status" hidden></div>
+
+  <noscript><p class="noscript">Please enable JavaScript to sign in or request an appointment. / Activa JavaScript para iniciar sesión o solicitar una cita.</p></noscript>
+</body>
+</html>
