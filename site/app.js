@@ -134,19 +134,14 @@ function record(item, incoming) {
 }
 function buddyVerification(application) {
   const { active, verified } = application;
-  let label = t("Waiting for references","Pendiente de referencias");
-  let status = "pending";
-  if (verified >= 2 && active) {
-    label = t("Verified buddy","Buddy verificado");
-    status = "confirmed";
-  } else if (verified >= 2) {
-    label = t("Awaiting approval","Pendiente de aprobación");
-  } else if (active) {
-    label = t("Verification paused","Verificación pausada");
-  }
-  return '<div class="row"><span class="status status-' + status + '">' +
-    (status === "confirmed" ? "✓ " : "") + label + '</span><span class="muted">' +
-    safe(verified) + ' / 2 ' + t("confirmed references","referencias confirmadas") + '</span></div>';
+  const confirmed = verified >= 2;
+  const label = confirmed ? t("✓ Verified buddy","✓ Buddy verificado") :
+    active ? t("Verification paused","Verificación pausada") : t("Waiting for references","Pendiente de referencias");
+  return '<div class="row"><span class="status status-' + (confirmed ? "confirmed" : "pending") + '">' +
+    label + '</span><span class="muted">' + safe(verified) + ' / 2 ' +
+    t("confirmed references","referencias confirmadas") + '</span></div>' +
+    (confirmed && !active ? '<p class="muted">' +
+      t("Directory listing pending UrBuddy review.","La publicación en el directorio está pendiente de revisión.") + '</p>' : "");
 }
 async function appointments() {
   const [data, application] = await Promise.all([api.dashboard(), api.application()]);
@@ -204,11 +199,10 @@ async function application() {
   const existing = await api.application();
   if (existing) {
     const statuses = await api.referenceStatuses();
-    show("applicationStatus",word("applyBuddy"),buddyVerification(existing) + '<p class="notice">' +
-      (existing.active && existing.verified >= 2 ? t("Your buddy profile is active.","Tu perfil de buddy está activo.") :
-        existing.verified >= 2 ? t("Both references confirmed. UrBuddy is reviewing your profile.","Ambas referencias confirmaron. UrBuddy está revisando tu perfil.") :
-        t("Send each reference their own link on WhatsApp. UrBuddy reviews your profile after both people confirm.","Envía a cada referencia su propio enlace por WhatsApp. UrBuddy revisará tu perfil cuando ambas personas confirmen.")) +
-      '</p>' +
+    show("applicationStatus",word("applyBuddy"),buddyVerification(existing) +
+      (existing.verified < 2 ? '<p class="notice">' +
+        t("Send each reference their own link on WhatsApp. UrBuddy reviews your profile after both people confirm.","Envía a cada referencia su propio enlace por WhatsApp. UrBuddy revisará tu perfil cuando ambas personas confirmen.") +
+        '</p>' : '') +
       statuses.map(({id,handle,confirmed}) => '<div class="record"><div class="row between"><strong>@' + safe(handle) + '</strong>' +
         (confirmed ? '<span class="status status-confirmed">✓ ' + t("Confirmed","Confirmada") + '</span>' :
           button(t("Create WhatsApp message","Crear mensaje de WhatsApp"),"shareReference",'data-id="' + safe(id) + '" data-handle="' + safe(handle) + '"')) +
